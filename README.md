@@ -27,7 +27,7 @@ When the last piece goes in, the blueprint turns into a real balloon, its envelo
 
 Walk up to the basket and **climb in**. The first player in stands at the burner; everyone else takes one of the other three corners. Anyone can **take the burner** if the pilot's corner is free.
 
-The burner runs on **vodka**: add bottles at the fuel can (it holds 8, about a minute of burning each), then **light it with a lighter**. The envelope fills with hot air and stands up over the basket.
+The burner runs on **vodka**: add bottles at the fuel can (it holds 8, about a minute of burning each), then **light it**. The envelope fills with hot air and stands up over the basket.
 
 | Key | What it does |
 |---|---|
