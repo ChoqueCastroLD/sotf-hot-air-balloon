@@ -1,5 +1,7 @@
 # Hot Air Balloon
 
+> **Abandoned:** this mod is no longer maintained and will not get updates or fixes. The code stays here as is.
+
 Build a hot air balloon from the blueprint book, light the burner and drift over the island. Up to four players fit in the basket: one works the burner, the others enjoy the view, throw down the rope or jump off.
 
 ![The red and gold balloon floating over a quiet beach in the afternoon](screenshots/1-over-the-beach.png)
