@@ -14,16 +14,48 @@ public class HotAirBalloonMod : SonsMod, ICustomSaveable<Data>, IOnBeforeLoadSav
     public bool IncludeInPlayerSave => false;
     public Data Save() => Fleet.Save();
     public void Load(Data data) => Fleet.Load(data);
-    public void OnBeforeLoadSave() => Blueprint.Register();
+    // (Before the save is read: its data must find the mod registered, and the kits in it their blueprint.)
+    public void OnBeforeLoadSave()
+    {
+        Setup();
+        Blueprint.Register();
+    }
 
     protected override void OnInitializeMod() => Config.Init();
 
+    bool _setup;
+
     protected override void OnSdkInitialized()
     {
-        SettingsRegistry.CreateSettings(this, null, typeof(Config));
+        // (A settings page is for a screen: a dedicated server has none, and never gets here anyway.)
+        if (!Core.Ds) SettingsRegistry.CreateSettings(this, null, typeof(Config));
+        Setup();
+    }
+
+    // A dedicated server never calls OnSdkInitialized: it sets up here, and starts once the world has ground.
+    protected override void OnGameStart()
+    {
+        Setup();
+        // (A client joining a game never reads a save, so this is where its blueprint gets registered.)
+        Blueprint.Register();
+        Core.Started = true;
+    }
+
+    void Setup()
+    {
+        if (_setup) return;
+        _setup = true;
         SonsSaveTools.Register(this);
         Blueprint.Register();
         Core.Boot();
+    }
+
+    // The commands that act where the player stands: nobody stands anywhere on a dedicated server.
+    static bool NoPlayer()
+    {
+        if (!Core.Ds && LocalPlayer.Transform) return false;
+        if (Core.Ds) Core.Log("this command needs a player (not on a dedicated server)");
+        return true;
     }
 
     static float F(string s, float d) => float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v : d;
@@ -33,7 +65,7 @@ public class HotAirBalloonMod : SonsMod, ICustomSaveable<Data>, IOnBeforeLoadSav
     [DebugCommand("balloon_spawn")]
     static void Spawn(string a)
     {
-        if (!LocalPlayer.Transform || Core.Client) return;
+        if (NoPlayer() || Core.Client) return;
         var f = LocalPlayer.Transform.forward;
         f.y = 0;
         f = f.sqrMagnitude > 0.01f ? f.normalized : Vector3.forward;
@@ -50,7 +82,7 @@ public class HotAirBalloonMod : SonsMod, ICustomSaveable<Data>, IOnBeforeLoadSav
     [DebugCommand("balloon_fuel")]
     static void Fuel(string a)
     {
-        if (!LocalPlayer.Transform || Fleet.Nearest(LocalPlayer.Transform.position) is not { } b) return;
+        if (NoPlayer() || Fleet.Nearest(LocalPlayer.Transform.position) is not { } b) return;
         Net.Act(b, Net.Kind.Fuel, (int)(F(Args(a).FirstOrDefault(), Tune.TankBottles) * Tune.BottleSeconds));
     }
 
@@ -58,14 +90,14 @@ public class HotAirBalloonMod : SonsMod, ICustomSaveable<Data>, IOnBeforeLoadSav
     [DebugCommand("balloon_hurt")]
     static void Hurt(string a)
     {
-        if (!LocalPlayer.Transform || Fleet.Nearest(LocalPlayer.Transform.position) is not { } b) return;
+        if (NoPlayer() || Fleet.Nearest(LocalPlayer.Transform.position) is not { } b) return;
         Net.Hurt(b, (int)F(Args(a).FirstOrDefault(), 4));
     }
 
     [DebugCommand("balloon_remove")]
     static void Remove(string a)
     {
-        if (!LocalPlayer.Transform || Core.Client || Fleet.Nearest(LocalPlayer.Transform.position) is not { } b) return;
+        if (NoPlayer() || Core.Client || Fleet.Nearest(LocalPlayer.Transform.position) is not { } b) return;
         Net.Gone(b);
         Fleet.Remove(b);
     }

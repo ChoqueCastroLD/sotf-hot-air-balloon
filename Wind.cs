@@ -30,7 +30,8 @@ public static class Wind
     {
         get
         {
-            try { return TheForest.Utils.LocalPlayer.IsInWorld ? Mathf.Floor((float)Sons.Environment.TimeOfDayHolder.GetTimeOfDay().ToSeconds() / 86400f) : 0; }
+            // (A dedicated server is in the world without a player: it counts the days too, or its wind would not be theirs.)
+            try { return Core.Ds || TheForest.Utils.LocalPlayer.IsInWorld ? Mathf.Floor((float)Sons.Environment.TimeOfDayHolder.GetTimeOfDay().ToSeconds() / 86400f) : 0; }
             catch { return 0; }
         }
     }

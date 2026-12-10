@@ -1,6 +1,7 @@
 using Bolt;
 using FMODUnity;
 using RedLoader;
+using RedLoader.Utils;
 using SonsSdk;
 using SonsSdk.Networking;
 using TheForest.Utils;
@@ -10,6 +11,11 @@ namespace HotAirBalloon;
 public static class Core
 {
     public static bool InGame;
+    // A dedicated server: no player, no camera, no screen. It keeps the balloons, flies the ones nobody pilots and
+    // answers the players.
+    public static bool Ds => LoaderEnvironment.IsDedicatedServer;
+    // Set when a world has started (the server has no player to wait for).
+    public static bool Started;
     public static bool Online => BoltNetwork.isRunning;
     public static bool Client => BoltNetwork.isClient;
     public static bool Host => !Client;
@@ -26,7 +32,7 @@ public static class Core
         Packets.Register(Net.Event);
         _upd = () => Safe(Tick);
         _late = () => Safe(Late);
-        _scene = s => { if (s != ESonsScene.Game) Leave(); };
+        _scene = s => { if (s != ESonsScene.Game) { Started = false; Leave(); } };
         GlobalEvents.OnUpdate.Subscribe(_upd);
         GlobalEvents.OnLateUpdate.Subscribe(_late);
         SdkEvents.OnSonsSceneInitialized.Subscribe(_scene);
@@ -60,9 +66,10 @@ public static class Core
     {
         if (!InGame)
         {
-            if (LocalPlayer.IsInWorld && LocalPlayer.Transform) Enter();
+            if (Ds ? Started && GroundReady() : LocalPlayer.IsInWorld && LocalPlayer.Transform) Enter();
             return;
         }
+        if (Ds) { Fleet.Tick(); return; }
         if (!LocalPlayer.Transform) return;
         Fleet.Tick();
         Legend.Tick();
@@ -70,8 +77,18 @@ public static class Core
 
     static void Late()
     {
-        if (!InGame || !LocalPlayer.Transform) return;
+        if (!InGame || !Ds && !LocalPlayer.Transform) return;
         Fleet.Late();
+    }
+
+    // A server has no player to wait for, but the world it starts with has no ground for a while yet: balloons put back
+    // from the save would fall to the sea. (Asked twice a second, only until it is there.)
+    static float _groundAt;
+    static bool GroundReady()
+    {
+        if (Time.time < _groundAt) return false;
+        _groundAt = Time.time + 0.5f;
+        return Terrain.activeTerrain && Physics.Raycast(new Vector3(0, 1000, 0), Vector3.down, 2000, Fx.Solid, QueryTriggerInteraction.Ignore);
     }
 
     static void Enter()
@@ -99,7 +116,8 @@ public static class Core
 
     public static void Sound(string path, Vector3 at, float volume = 1, float pitch = 1)
     {
-        if (string.IsNullOrEmpty(path) || !Studio(out var fm)) return;
+        // (A dedicated server hears nothing.)
+        if (Ds || string.IsNullOrEmpty(path) || !Studio(out var fm)) return;
         try
         {
             var e = fm.PlayOneShot(path, at, null);
@@ -117,7 +135,7 @@ public static class Core
         {
             if (!e.isValid())
             {
-                if (volume <= 0.001f || !Studio(out var fm)) return;
+                if (Ds || volume <= 0.001f || !Studio(out var fm)) return;
                 e = fm.GetEvent(path);
                 if (!e.isValid()) return;
                 e.start();
@@ -150,5 +168,6 @@ public static class Core
         return null;
     }
 
-    public static ulong Me => Online && LocalPlayer.Transform && LocalPlayer.Transform.GetComponent<BoltEntity>() is { } e && e.isAttached ? e.networkId.PackedValue : 1;
+    // Alone there are no network ids: the one player is 1. A dedicated server plays no one: 0, nobody's spot.
+    public static ulong Me => Ds ? 0 : Online && LocalPlayer.Transform && LocalPlayer.Transform.GetComponent<BoltEntity>() is { } e && e.isAttached ? e.networkId.PackedValue : 1;
 }

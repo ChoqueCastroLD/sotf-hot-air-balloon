@@ -4,7 +4,7 @@ Build a hot air balloon from the blueprint book, light the burner and drift over
 
 ![The red and gold balloon floating over a quiet beach in the afternoon](screenshots/1-over-the-beach.png)
 
-Single player and multiplayer. Every player needs the mod. Requires [RedLoader](https://github.com/ToniMacaroni/RedLoader) 0.8.6.
+Single player and multiplayer. Every player needs the mod. Works on dedicated servers: install it on the server and on every player. Requires [RedLoader](https://github.com/ToniMacaroni/RedLoader) 0.8.6.
 
 ## Building it
 

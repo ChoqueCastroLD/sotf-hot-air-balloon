@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+- Fixed: players who joined someone else's game (or a server) had no balloon blueprint, so they could neither place nor build a balloon.
+- Works on dedicated servers: install it on the server and on every player. The server keeps the balloons, their fuel, holes, rope and seats, saves them, and flies the ones nobody pilots; the pilot still flies on their own machine.
+- The spawn, fuel, hurt and remove commands say they need a player when run on a dedicated server.
+
 ## 1.0.0
 - First release: a hot air balloon built from the blueprint book (cloth, sticks, rope, planks, wire and tech mesh).
 - Up to four players in the basket: the pilot fires the burner (Sprint) and opens the vent (Crouch), the others ride along.

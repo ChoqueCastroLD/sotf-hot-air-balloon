@@ -177,6 +177,8 @@ public static class Fleet
     // Who stands where changed: the local player goes where the host says.
     public static void Seated(Balloon b)
     {
+        // (A dedicated server stands in no basket: its id, 0, is every free spot's.)
+        if (Core.Ds) return;
         var mine = b.SpotOf(Core.Me);
         if (mine >= 0)
         {
@@ -190,7 +192,7 @@ public static class Fleet
     public static void Tick()
     {
         var dt = Time.deltaTime;
-        Ride.Tick();
+        if (!Core.Ds) Ride.Tick();
         foreach (var b in All)
         {
             if (!b.Root) continue;
@@ -221,6 +223,8 @@ public static class Fleet
                 if (changed) Net.State(b);
             }
         }
+        // A dedicated server only flies the balloons nobody pilots: no prompt, nobody to look or press a key.
+        if (Core.Ds) return;
         if (Time.time >= _nextFocus) Focus();
         var map = Sons.Input.InputSystem.InputMapping.@default;
         if (_focus.Do != null && LocalPlayer.IsInWorld && map.Take.WasPressedThisFrame())
@@ -238,8 +242,10 @@ public static class Fleet
         foreach (var b in All)
         {
             b.Show(dt);
-            Ride.Others(b);
+            if (!Core.Ds) Ride.Others(b);
         }
+        // (The server only keeps where each basket is: nobody of its own to hold, no rope to climb.)
+        if (Core.Ds) return;
         Ride.Late();
         foreach (var b in All) Rope.Late(b);
     }

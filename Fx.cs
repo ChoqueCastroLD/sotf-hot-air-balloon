@@ -97,6 +97,8 @@ public static class Fx
 
     public static void Attach(Balloon b)
     {
+        // (A dedicated server shows nothing: no flames, glow or sound, and Show then does nothing either.)
+        if (Core.Ds) return;
         Find();
         try
         {
@@ -189,6 +191,7 @@ public static class Fx
 
     public static void Thump(Balloon b, float speed)
     {
+        if (Core.Ds) return;
         Core.Sound(speed > Tune.SafeLanding * 1.6f ? Hard : Soft, b.Pos, Mathf.Clamp01(0.4f + speed / 8), 0.75f);
         try
         {

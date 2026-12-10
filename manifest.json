@@ -2,9 +2,10 @@
   "id": "HotAirBalloon",
   "name": "Hot Air Balloon",
   "author": "sotf-mods.com",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Build a hot air balloon from a blueprint, light the burner and drift over the island with your friends. Throw down a rope to climb in or out, jump off with a wingsuit, and keep it fuelled or it comes down by itself. Works in multiplayer.",
   "loaderVersion": "0.8.6",
   "type": "Mod",
+  "platform": "Universal",
   "url": "https://sotf-mods.com/"
 }

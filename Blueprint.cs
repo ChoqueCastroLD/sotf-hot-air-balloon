@@ -41,7 +41,7 @@ public static class Blueprint
             if (!recipe) return;
             recipe._alignToSurface = false;
             Pin(recipe._builtPrefab);
-            Page(recipe);
+            if (!Core.Ds) Page(recipe);
         }
         catch (Exception e) { Core.Err(e); }
     }

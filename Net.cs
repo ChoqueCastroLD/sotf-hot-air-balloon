@@ -19,7 +19,13 @@ public class Net : Packets.NetEvent
 
     public static void Hello()
     {
-        if (!Core.Client) { Wind(); return; }
+        // Host: the wind, and every balloon for players already in (a dedicated server may take its time to start).
+        if (!Core.Client)
+        {
+            Wind();
+            foreach (var b in Fleet.All) State(b);
+            return;
+        }
         var p = Event.NewPacket(1, GlobalTargets.OnlyServer);
         p.Packet.WriteByte(HelloMsg);
         Event.Send(p);
